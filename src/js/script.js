@@ -1,4 +1,22 @@
-import catalog from './blocos.json' with { type: 'json' };
+let catalog = {};
+
+async function loadCatalog() {
+    try {
+        const response = await fetch('./src/js/blocos.json');
+        if (!response.ok) {
+            throw new Error(`Falha ao carregar catálogo: ${response.status}`);
+        }
+        catalog = await response.json();
+        searchProducts();
+        renderCart();
+    } catch (error) {
+        console.error(error);
+        const productsContainer = document.getElementById('products');
+        if (productsContainer) {
+            productsContainer.textContent = 'Não foi possível carregar o catálogo.';
+        }
+    }
+}
 
 const productGrid = document.createElement('div');
 productGrid.id = 'product-grid';
@@ -256,5 +274,4 @@ document.getElementById('COMPRAR').addEventListener('click', () => {
     window.location.href = 'frete.html';
 });
 
-searchProducts();
-renderCart();
+loadCatalog();
