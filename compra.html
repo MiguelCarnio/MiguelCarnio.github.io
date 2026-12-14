@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#000000">
+	<title>Pagamento | Bloco & Mina</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="src/css/style.css">
+	<link rel="icon" href="src/fonts/redstone_block.png" type="image/png">
+</head>
+<body>
+	<main class="page-shell container-xl d-flex flex-column min-vh-100">
+		<header class="site-header page-header navbar navbar-expand-sm">
+			<a class="brand navbar-brand" href="index.html"><span class="brand-mark" aria-hidden="true">B</span><span>Bloco <b>&</b> Mina</span></a>
+			<nav class="site-nav navbar-nav nav nav-underline flex-row flex-wrap" aria-label="Navegação principal"><a class="nav-link" href="index.html">Loja</a><a class="nav-link" href="frete.html">Entrega</a><a class="nav-link" href="acompanhar.html">Acompanhar pedido</a></nav>
+		</header>
+		<section class="page-content flex-grow-1">
+			<div class="stepper d-flex align-items-center gap-3 mb-4" aria-label="Etapa 2 de 2"><span class="step complete"><b class="badge">✓</b> Entrega</span><span class="step-line flex-grow-0 active"></span><span class="step active"><b class="badge">2</b> Pagamento</span></div>
+			<div class="page-intro mb-4"><p class="eyebrow">QUASE NO SEU INVENTÁRIO</p><h1>Revise e finalize.</h1><p>Confira a entrega e escolha uma forma de pagamento.</p></div>
+			<div id="checkout-content" class="checkout-layout row g-4 align-items-start">
+				<form id="checkout-form" class="form-panel card col-12 col-lg-8"><div class="card-body d-grid gap-4">
+					<section class="review-section"><h2>Endereço de entrega</h2><div id="checkout-address" class="address-card vstack gap-1"></div><a class="text-link" href="frete.html">Editar endereço ou frete</a></section>
+					<fieldset><legend>Forma de pagamento</legend><div class="payment-options row g-2">
+						<div class="col-12"><label class="payment-option card w-100"><input class="form-check-input" type="radio" name="payment" value="Pix" checked><span><strong>Pix</strong><small>Confirmação demonstrativa imediata</small></span><b>◇</b></label></div>
+						<div class="col-12"><label class="payment-option card w-100"><input class="form-check-input" type="radio" name="payment" value="Cartão"><span><strong>Cartão de crédito</strong><small>Até 3x sem juros (simulação)</small></span><b>▤</b></label></div>
+						<div class="col-12"><label class="payment-option card w-100"><input class="form-check-input" type="radio" name="payment" value="Boleto"><span><strong>Boleto bancário</strong><small>Vencimento em 3 dias úteis (simulação)</small></span><b>▧</b></label></div>
+					</div></fieldset>
+					<p class="alert alert-danger mb-0" role="note">Esta loja é uma demonstração. Nenhum pagamento real será processado.</p>
+					<button class="btn btn-danger w-100" type="submit">Confirmar pedido <span aria-hidden="true">→</span></button>
+				</div></form>
+				<aside class="col-12 col-lg-4"><div class="order-panel card sticky-lg-top"><div class="card-body"><h2>Seu pedido</h2><div id="checkout-summary"></div></div></div></aside>
+			</div>
+			<section id="order-confirmation" class="confirmation-panel card mt-4" hidden aria-live="polite"><div class="card-body"></div></section>
+		</section>
+		<footer class="site-footer d-flex justify-content-between gap-3">Bloco & Mina <span>Loja demonstrativa · pedidos salvos neste navegador</span></footer>
+	</main>
+	<script type="module" src="src/js/checkout.js"></script>
+</body>
+</html>
