@@ -1,6 +1,16 @@
 let catalog = {};
+let products = [];
+let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+let totalPrice = 0;
+
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const productGrid = document.createElement('div');
+productGrid.id = 'product-grid';
+productGrid.className = 'row row-cols-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-5 g-3';
 
 async function loadCatalog() {
+    const productsContainer = document.getElementById('products');
     try {
         const response = await fetch('./src/js/blocos.json');
         if (!response.ok) {
@@ -11,25 +21,11 @@ async function loadCatalog() {
         renderCart();
     } catch (error) {
         console.error(error);
-        const productsContainer = document.getElementById('products');
         if (productsContainer) {
             productsContainer.textContent = 'Não foi possível carregar o catálogo.';
         }
     }
 }
-
-const productGrid = document.createElement('div');
-productGrid.id = 'product-grid';
-productGrid.className = 'row row-cols-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-5 g-3';
-let products = [];
-
-const cartElement = document.getElementById('cart');
-const cartItemsElement = document.getElementById('cart-items');
-const totalElement = document.getElementById('TOTAL');
-
-let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-let totalPrice = 0;
-const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 function saveCartToLocalStorage() {
     localStorage.setItem('cartItems', JSON.stringify(cartItems));
@@ -37,16 +33,16 @@ function saveCartToLocalStorage() {
 
 function searchProducts() {
     const productsContainer = document.getElementById('products');
+    const searchInput = document.getElementById('categoria');
+    if (!productsContainer) return;
+
     productsContainer.innerHTML = '';
 
-    const searchTerm = document.getElementById('categoria').value.trim().toLocaleLowerCase();
+    const searchTerm = searchInput ? searchInput.value.trim().toLocaleLowerCase() : '';
     const allProducts = Object.values(catalog).flat();
 
     products = allProducts.filter(product => {
-        if (!searchTerm) {
-            return true;
-        }
-
+        if (!searchTerm) return true;
         return product
             .filter(value => typeof value === 'string')
             .some(value => value.toLocaleLowerCase().includes(searchTerm));
@@ -57,84 +53,76 @@ function searchProducts() {
         noResultsMessage.textContent = 'Nenhum produto encontrado.';
         productsContainer.appendChild(noResultsMessage);
         return;
-    } else {
-        productGrid.innerHTML = '';
-
-        products.forEach(product => {
-            const productColumn = document.createElement('div');
-            productColumn.className = 'col';
-
-            const productCard = document.createElement('article');
-            productCard.className = 'card product-card h-100';
-
-            const image = document.createElement('img');
-            image.className = 'card-img-top product-image img-fluid';
-            image.src = product[1];
-            image.alt = `Imagem do produto: ${product[0]}`;
-            productCard.appendChild(image);
-
-            const cardBody = document.createElement('div');
-            cardBody.className = 'card-body d-flex flex-column';
-
-            const name = document.createElement('h2');
-            name.className = 'card-title';
-            name.textContent = product[0];
-
-            const description = document.createElement('p');
-            description.className = 'card-text';
-            description.textContent = product[2];
-
-            const category = document.createElement('span');
-            category.className = 'badge product-category align-self-start';
-            category.textContent = product[3];
-
-            const price = document.createElement('strong');
-            price.className = 'product-price mt-2';
-            price.textContent = money.format(product[4]);
-
-            cardBody.append(name, description, category, price);
-
-
-            const packSelect = document.createElement('select');
-            packSelect.className = 'form-select pack-select mt-auto mb-2';
-
-            const optUnit = document.createElement('option');
-            optUnit.value = '1';
-            optUnit.textContent = '+1 Unidade';
-
-            const optPack = document.createElement('option');
-            optPack.value = '64';
-            optPack.textContent = '+1 Pack (64x)';
-
-            packSelect.appendChild(optUnit);
-            packSelect.appendChild(optPack);
-            productCard.appendChild(packSelect);
-
-            const addToCartButton = document.createElement('button');
-            addToCartButton.type = 'button';
-            addToCartButton.className = 'btn btn-danger w-100';
-            addToCartButton.textContent = 'Adicione ao carrinho';
-            addToCartButton.onclick = () => {
-                const amountToAdd = parseInt(packSelect.value, 10);
-                addToCart(product, amountToAdd);
-            };
-            cardBody.appendChild(packSelect);
-            cardBody.appendChild(addToCartButton);
-            productCard.appendChild(cardBody);
-
-            productColumn.appendChild(productCard);
-            productGrid.appendChild(productColumn);
-        });
-
-        productsContainer.appendChild(productGrid);
     }
+
+    productGrid.innerHTML = '';
+
+    products.forEach(product => {
+        const productColumn = document.createElement('div');
+        productColumn.className = 'col';
+
+        const productCard = document.createElement('article');
+        productCard.className = 'card product-card h-100';
+
+        const image = document.createElement('img');
+        image.className = 'card-img-top product-image img-fluid';
+        image.src = product[1];
+        image.alt = `Imagem do produto: ${product[0]}`;
+        productCard.appendChild(image);
+
+        const cardBody = document.createElement('div');
+        cardBody.className = 'card-body d-flex flex-column';
+
+        const name = document.createElement('h2');
+        name.className = 'card-title';
+        name.textContent = product[0];
+
+        const description = document.createElement('p');
+        description.className = 'card-text';
+        description.textContent = product[2];
+
+        const category = document.createElement('span');
+        category.className = 'badge product-category align-self-start';
+        category.textContent = product[3];
+
+        const price = document.createElement('strong');
+        price.className = 'product-price mt-2';
+        price.textContent = money.format(product[4]);
+
+        const packSelect = document.createElement('select');
+        packSelect.className = 'form-select pack-select mt-auto mb-2';
+
+        const optUnit = document.createElement('option');
+        optUnit.value = '1';
+        optUnit.textContent = '+1 Unidade';
+
+        const optPack = document.createElement('option');
+        optPack.value = '64';
+        optPack.textContent = '+1 Pack (64x)';
+
+        packSelect.append(optUnit, optPack);
+
+        const addToCartButton = document.createElement('button');
+        addToCartButton.type = 'button';
+        addToCartButton.className = 'btn btn-danger w-100';
+        addToCartButton.textContent = 'Adicione ao carrinho';
+        addToCartButton.onclick = () => {
+            const amountToAdd = parseInt(packSelect.value, 10);
+            addToCart(product, amountToAdd);
+        };
+
+        cardBody.append(name, description, category, price, packSelect, addToCartButton);
+        productCard.appendChild(cardBody);
+        productColumn.appendChild(productCard);
+        productGrid.appendChild(productColumn);
+    });
+
+    productsContainer.appendChild(productGrid);
 }
 
 function addToCart(product, amount = 1) {
     const productName = product[0];
     const productPrice = product[4];
-
-    // Busca se o produto já existe no carrinho
     const existingItem = cartItems.find(item => item.name === productName);
 
     if (existingItem) {
@@ -166,7 +154,6 @@ function removeFromCart(productName) {
     renderCart();
 }
 
-// Função para formatar a quantidade em Packs e Unidades
 function formatQuantity(totalQuantity) {
     if (totalQuantity < 64) {
         return `${totalQuantity}`;
@@ -174,7 +161,6 @@ function formatQuantity(totalQuantity) {
 
     const packs = Math.floor(totalQuantity / 64);
     const remainder = totalQuantity % 64;
-
     const packText = packs === 1 ? '1 Pack' : `${packs} Packs`;
 
     if (remainder > 0) {
@@ -185,6 +171,11 @@ function formatQuantity(totalQuantity) {
 }
 
 function renderCart() {
+    const cartItemsElement = document.getElementById('cart-items');
+    const totalElement = document.getElementById('TOTAL');
+    const cartCountElement = document.getElementById('cart-count');
+    if (!cartItemsElement || !totalElement) return;
+
     cartItemsElement.innerHTML = '';
     totalPrice = 0;
 
@@ -194,7 +185,7 @@ function renderCart() {
         emptyCartMessage.textContent = 'O carrinho está vazio.';
         cartItemsElement.appendChild(emptyCartMessage);
         totalElement.textContent = money.format(0);
-        document.getElementById('cart-count').textContent = '0 itens';
+        if (cartCountElement) cartCountElement.textContent = '0 itens';
         return;
     }
 
@@ -237,8 +228,7 @@ function renderCart() {
         increaseBtn.textContent = '+';
         increaseBtn.onclick = () => addToCart([item.name, '', '', '', item.price]);
 
-        controls.appendChild(decreaseBtn);
-        controls.appendChild(increaseBtn);
+        controls.append(decreaseBtn, increaseBtn);
 
         const itemHeading = document.createElement('div');
         itemHeading.className = 'd-flex justify-content-between align-items-center gap-2';
@@ -250,7 +240,9 @@ function renderCart() {
     });
 
     totalElement.textContent = money.format(totalPrice);
-    document.getElementById('cart-count').textContent = `${totalQuantity} ${totalQuantity === 1 ? 'item' : 'itens'}`;
+    if (cartCountElement) {
+        cartCountElement.textContent = `${totalQuantity} ${totalQuantity === 1 ? 'item' : 'itens'}`;
+    }
 }
 
 function clearCart() {
@@ -259,19 +251,24 @@ function clearCart() {
     renderCart();
 }
 
-document.getElementById('categoria').addEventListener('input', searchProducts);
-document.querySelector('.search-form').addEventListener('submit', event => event.preventDefault());
+document.addEventListener('DOMContentLoaded', () => {
+    const categoriaInput = document.getElementById('categoria');
+    const searchForm = document.querySelector('.search-form');
+    const clearCartBtn = document.getElementById('clear-cart');
+    const buyBtn = document.getElementById('COMPRAR');
 
-const clearCartBtn = document.getElementById('clear-cart');
-clearCartBtn.addEventListener('click', clearCart);
-
-document.getElementById('COMPRAR').addEventListener('click', () => {
-    if (cartItems.length === 0) {
-        alert('Adicione pelo menos um item antes de continuar.');
-        return;
+    if (categoriaInput) categoriaInput.addEventListener('input', searchProducts);
+    if (searchForm) searchForm.addEventListener('submit', event => event.preventDefault());
+    if (clearCartBtn) clearCartBtn.addEventListener('click', clearCart);
+    if (buyBtn) {
+        buyBtn.addEventListener('click', () => {
+            if (cartItems.length === 0) {
+                alert('Adicione pelo menos um item antes de continuar.');
+                return;
+            }
+            window.location.href = 'frete.html';
+        });
     }
 
-    window.location.href = 'frete.html';
+    loadCatalog();
 });
-
-loadCatalog();
